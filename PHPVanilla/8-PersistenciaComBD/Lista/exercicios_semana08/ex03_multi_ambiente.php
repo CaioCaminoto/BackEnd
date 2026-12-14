@@ -34,8 +34,9 @@ try {
     $banco = $pdo->query("SELECT current_database()")->fetchColumn();
     echo "Ambiente: {$ambiente}" . PHP_EOL;
     echo "Conectado no banco: {$banco}" . PHP_EOL;
+} catch (PDOException $e) {
+    //PDOException tem que vir antes, porque ela é filha da RuntimeException
+    echo "Falha ao conectar no banco do ambiente {$ambiente}." . PHP_EOL;
 } catch (RuntimeException $e) {
     echo $e->getMessage() . PHP_EOL;
-} catch (PDOException $e) {
-    echo "Falha ao conectar no banco do ambiente {$ambiente}." . PHP_EOL;
 }
