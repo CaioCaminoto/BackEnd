@@ -18,3 +18,5 @@
 
 **9. Single Responsibility no Controller:** O Controller deve apenas direcionar o tráfego, não acessar o banco. Colocar SQL direto nele impede o reaproveitamento do código, fere a responsabilidade única e aumenta os riscos de falhas de segurança e injeções de SQL.
 
+**10. Transição para o Framework Laravel:** Praticamente tudo que fizemos no MVC artesanal o Laravel 11 também usa: a separação em Model, View e Controller, o Composer com autoload PSR-4 (`App\` apontando para `app/`), o front controller no `public/index.php`, o roteador que separa as rotas por verbo HTTP (`Route::get`, `Route::post`), o Controller base que a gente estende, o token CSRF nos formulários e o escape do HTML nas views (no Blade é o `{{ }}`). A diferença é que no Laravel isso já vem pronto e mais completo.
+

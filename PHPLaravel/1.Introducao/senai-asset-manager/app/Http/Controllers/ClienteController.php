@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Cliente;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -108,5 +109,52 @@ class ClienteController extends Controller
             "titulo"    => $setor ? "Setor: ".ucfirst($setor) :
             "Todos os Setores"
         ]);
+    }
+
+    // Lista Semana 14 - Ex 1 - contratos do cliente filtrados pelo ano
+    public function contratosPorAno(int $cliente, int $ano): JsonResponse {
+        $parceiro = Cliente::findOrFail($cliente);
+
+        //contratos simulados (ainda nao temos a tabela de contratos)
+        $contratos = collect([
+            ["numero" => "CT-{$ano}-001", "descricao" => "Manutenção preventiva de tornos CNC", "ano" => $ano],
+            ["numero" => "CT-{$ano}-002", "descricao" => "Fornecimento de ferramentas de usinagem", "ano" => $ano],
+            ["numero" => "CT-2023-010", "descricao" => "Calibração de instrumentos", "ano" => 2023],
+        ])->where("ano", $ano)->values();
+
+        return response()->json([
+            "cliente"   => $parceiro->razao_social,
+            "ano"       => $ano,
+            "contratos" => $contratos
+        ]);
+    }
+
+    // Ex 3 - lendo IP e navegador pelo Request injetado pelo Laravel
+    public function origemRequisicao(Request $request): JsonResponse {
+        return response()->json([
+            "ip"          => $request->ip(),
+            "user_agent"  => $request->userAgent(),
+            "metodo"      => $request->method(),
+            "url"         => $request->fullUrl()
+        ]);
+    }
+
+    // Ex 4 - rota administrativa (grupo /admin)
+    public function auditoriaClientes(): JsonResponse {
+        return response()->json([
+            "parceiros_ativos" => Cliente::where("status", "ATIVO")->count(),
+            "total_parceiros"  => Cliente::count(),
+            "url_desta_rota"   => route("admin.auditoria.clientes")
+        ]);
+    }
+
+    // Ex 5 - PATCH que so troca o status (ATIVO <-> SUSPENSO)
+    public function alterarStatus(Request $request, int $id): RedirectResponse {
+        $cliente = Cliente::findOrFail($id);
+        $cliente->status = $cliente->status === "ATIVO" ? "SUSPENSO" : "ATIVO";
+        $cliente->save();
+
+        return redirect()->route("clientes.index")
+            ->with("sucesso", "Status de {$cliente->razao_social} alterado para {$cliente->status}");
     }
 }

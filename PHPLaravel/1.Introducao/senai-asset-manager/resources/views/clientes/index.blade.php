@@ -70,11 +70,19 @@
                         <td><strong>{{ $c['razao_social'] }}</strong></td>
                         <td>{{ $c['cnpj'] }}</td>
                         <td><span class="badge">{{ $c['setor'] }}</span></td>
-                        <td><span style="color:#4ade80;">{{ $c['status'] }}</span></td>
+                        <td><span style="color: {{ $c['status'] === 'ATIVO' ? '#4ade80' : '#f87171' }};">{{ $c['status'] }}</span></td>
                         <td>
                             <div class="acoes-col">
                                 <a href="{{ route('clientes.show', $c['id']) }}" class="btn-acao">Ficha</a>
                                 <a href="{{ route('clientes.edit', $c['id']) }}" class="btn-acao">Editar</a>
+
+                                <form action="{{ route('clientes.status', $c['id']) }}" method="POST">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="btn-delete" style="color:#fbbf24;">
+                                        {{ $c['status'] === 'ATIVO' ? 'Suspender' : 'Ativar' }}
+                                    </button>
+                                </form>
 
                                 <form action="{{ route('clientes.destroy', $c['id']) }}" method="POST" onsubmit="return confirm('Deseja desativar este parceiro?');">
                                     @csrf
