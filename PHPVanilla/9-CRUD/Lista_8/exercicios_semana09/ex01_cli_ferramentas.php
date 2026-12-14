@@ -4,6 +4,7 @@ declare(strict_types=1);
 // rodar com: php ex01_cli_ferramentas.php
 
 require_once __DIR__ . "/src/ConexaoBanco.php";
+require_once __DIR__ . "/src/FerramentaDAO.php";
 
 const CONFIG_PATH = __DIR__ . "/config/database.ini";
 
@@ -14,8 +15,8 @@ function mostrarMenu(): void {
     echo "3 - Sair" . PHP_EOL;
 }
 
-function cadastrarFerramenta(PDO $pdo): void {
-    $codigo = strtoupper(trim(readline("Código: ")));
+function cadastrarFerramenta(FerramentaDAO $dao): void {
+    $codigo = trim(readline("Código: "));
     $nome = trim(readline("Nome: "));
     $setor = trim(readline("Setor: "));
 
@@ -23,19 +24,12 @@ function cadastrarFerramenta(PDO $pdo): void {
         echo "Todos os campos são obrigatórios!" . PHP_EOL;
         return;
     }
-
-    $sql = "INSERT INTO ferramentas (codigo, nome, setor) VALUES (:codigo, :nome, :setor)";
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute([":codigo" => $codigo, ":nome" => $nome, ":setor" => $setor]);
+    $dao->salvar($codigo, $nome, $setor);
     echo "Ferramenta cadastrada!" . PHP_EOL;
 }
 
-function listarFerramentas(PDO $pdo): void {
-    $stmt = $pdo->prepare("SELECT codigo, nome, setor FROM ferramentas WHERE ativo = :ativo ORDER BY nome");
-    $stmt->bindValue(":ativo", true, PDO::PARAM_BOOL);
-    $stmt->execute();
-    $ferramentas = $stmt->fetchAll();
-
+function listarFerramentas(FerramentaDAO $dao): void {
+    $ferramentas = $dao->listarAtivas();
     if (empty($ferramentas)) {
         echo "Nenhuma ferramenta cadastrada." . PHP_EOL;
         return;
@@ -46,7 +40,7 @@ function listarFerramentas(PDO $pdo): void {
 }
 
 try {
-    $pdo = ConexaoBanco::obterConexao(CONFIG_PATH);
+    $ferramentaDAO = new FerramentaDAO(ConexaoBanco::obterConexao(CONFIG_PATH));
 } catch (PDOException $e) {
     exit("Não foi possível conectar no banco." . PHP_EOL);
 }
@@ -57,8 +51,8 @@ do {
 
     try {
         match ($opcao) {
-            "1" => cadastrarFerramenta($pdo),
-            "2" => listarFerramentas($pdo),
+            "1" => cadastrarFerramenta($ferramentaDAO),
+            "2" => listarFerramentas($ferramentaDAO),
             "3" => print("Saindo..." . PHP_EOL),
             default => print("Opção inválida!" . PHP_EOL),
         };
