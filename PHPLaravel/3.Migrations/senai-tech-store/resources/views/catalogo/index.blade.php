@@ -44,7 +44,7 @@
         <tbody>
             @forelse($produtos as $prod)
                 <tr style="background: {{ $loop->even ? '#1e293b' : '#0f172a' }};">
-                    <td>{{ $produtos->firstItem() + $loop->index }}</td>
+                    <td>{{ $loop->iteration }}</td>
                     <td><code>{{ $prod->sku }}</code></td>
                     <td><strong>{{ $prod->nome }}</strong></td>
                     <td>{{ $prod->categoria->nome }}</td>

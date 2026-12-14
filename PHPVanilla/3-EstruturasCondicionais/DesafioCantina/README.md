@@ -3,10 +3,10 @@
 Arquivo: `cantina_senai.php`
 
 Como não tem teclado no exercício, as escolhas do usuário ficam simuladas no array `$cenarios`.
-O número passado no terminal escolhe qual cenário rodar:
+A variável `$cenario` (1, 2, 3 ou 4) escolhe qual teste rodar:
 
 ```bash
-php cantina_senai.php 1
+php cantina_senai.php
 ```
 
 ## O que foi usado
@@ -27,7 +27,7 @@ Pagamento: 1-Pix (5% de desconto), 2-Cartão (sem desconto), 3-Dinheiro (3% de d
 
 ## Testes registrados
 
-### Teste 1 — Compra normal com Pix (`php cantina_senai.php 1`)
+### Teste 1 — Compra normal com Pix (`$cenario = 1`)
 Lista os produtos, adiciona 3 coxinhas e 2 sanduíches, mostra o resumo e paga no Pix.
 
 ```
@@ -40,7 +40,7 @@ Total a pagar: R$ 39,90
 Pedido finalizado. Bom apetite!
 ```
 
-### Teste 2 — Opção inválida, produto inexistente e pagamento inválido (`php cantina_senai.php 2`)
+### Teste 2 — Opção inválida, produto inexistente e pagamento inválido (`$cenario = 2`)
 
 ```
 Opção escolhida: 7
@@ -54,7 +54,7 @@ Adicionado: 2x Suco
 Pagamento inválido! Pedido não finalizado.
 ```
 
-### Teste 3 — Estoque insuficiente (`php cantina_senai.php 3`)
+### Teste 3 — Estoque insuficiente (`$cenario = 3`)
 Pede 10 sanduíches (só tem 5), depois 0, e só aceita quando digita 2. Paga em dinheiro.
 
 ```
@@ -66,7 +66,7 @@ Total: R$ 24,00
 Total a pagar: R$ 23,28
 ```
 
-### Teste 4 — Resumo com pedido vazio e sair (`php cantina_senai.php 4`)
+### Teste 4 — Resumo com pedido vazio e sair (`$cenario = 4`)
 
 ```
 Opção escolhida: 3

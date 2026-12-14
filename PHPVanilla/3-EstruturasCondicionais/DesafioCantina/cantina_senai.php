@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 // DESAFIO FINAL - Sistema de Pedidos da Cantina SENAI
-// rodar no terminal: php cantina_senai.php 1   (o numero escolhe o cenario de teste)
+// rodar no terminal: php cantina_senai.php  (troque o $cenario pra testar os outros casos)
 
 // produtos da cantina (id => dados)
 $produtos = [
@@ -22,20 +22,15 @@ $cenarios = [
     3 => [2, 3, 10, 0, 2, 3, 4, 3],            // estoque insuficiente e quantidade zero
     4 => [3, 0],                               // resumo com pedido vazio e sair
 ];
-$cenario = (int)($argv[1] ?? 1);
-$entradas = $cenarios[$cenario] ?? $cenarios[1];
-
-// pega a proxima escolha simulada (se acabar, vira 0 = sair)
-function proximaEntrada(array &$entradas): int {
-    $valor = array_shift($entradas);
-    return $valor ?? 0;
-}
+$cenario = 1; // 1, 2, 3 ou 4
+$entradas = $cenarios[$cenario];
+$pos = 0; // posicao da proxima escolha simulada (se acabar, vira 0 = sair)
 
 echo "===== CANTINA SENAI - CENÁRIO {$cenario} =====" . PHP_EOL;
 
 do {
     echo PHP_EOL . "1-Listar | 2-Adicionar | 3-Resumo | 4-Finalizar | 0-Sair" . PHP_EOL;
-    $opcao = proximaEntrada($entradas);
+    $opcao = $entradas[$pos++] ?? 0;
     echo "Opção escolhida: {$opcao}" . PHP_EOL;
 
     $acao = match ($opcao) {
@@ -62,7 +57,7 @@ do {
             echo "{$id} - {$p['nome']} | R$ " . number_format($p["preco"], 2, ",", ".") . " | estoque: {$p['estoque']}" . PHP_EOL;
         }
     } elseif ($acao === "adicionar") {
-        $id = proximaEntrada($entradas);
+        $id = $entradas[$pos++] ?? 0;
         echo "Produto escolhido: {$id}" . PHP_EOL;
 
         if (!isset($produtos[$id])) {
@@ -75,11 +70,11 @@ do {
         }
 
         // pede a quantidade de novo enquanto for invalida (maximo 3 tentativas)
-        $qtd = proximaEntrada($entradas);
+        $qtd = $entradas[$pos++] ?? 0;
         $tentativas = 1;
         while (($qtd <= 0 || $qtd > $produtos[$id]["estoque"]) && $tentativas < 3) {
             echo "Quantidade {$qtd} inválida! Estoque disponível: {$produtos[$id]['estoque']}. Digite de novo." . PHP_EOL;
-            $qtd = proximaEntrada($entradas);
+            $qtd = $entradas[$pos++] ?? 0;
             $tentativas++;
         }
         if ($qtd <= 0 || $qtd > $produtos[$id]["estoque"]) {
@@ -116,7 +111,7 @@ do {
         }
 
         echo "Forma de pagamento: 1-Pix (5% off) | 2-Cartão | 3-Dinheiro (3% off)" . PHP_EOL;
-        $pagamento = proximaEntrada($entradas);
+        $pagamento = $entradas[$pos++] ?? 0;
 
         $fator = match ($pagamento) {
             1 => 0.95,
