@@ -12,7 +12,7 @@ foreach ($notas as $nota){
 $totalNotas = count($notas);
 $media = $soma / $totalNotas;
 
-echo "A média final do aluno será de: ". $media . "<br>";
+echo "A média final do aluno é ". $media . "<br>";
 
 if ($media >= 7){
     echo "<span style='color: green;'>Aprovado</span>";

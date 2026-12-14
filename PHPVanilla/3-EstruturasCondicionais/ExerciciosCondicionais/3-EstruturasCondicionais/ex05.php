@@ -1,14 +1,13 @@
 <?php
 declare(strict_types=1);
 
-$siglaEstado = "OP";
+$siglaEstado = "SP";
 
-$frete = match($siglaEstado){
-    "SP", "RJ", "MG", "ES" => "Frete de R$35,00",
-    "PR", "SC", "RS" => "Frete de R$45,00",
-    "BA", "CE", "PE" => "Frete R$60,00",
-    default => "Frete de R$80,00"
+$valorFrete = match($siglaEstado){
+    "SP", "RJ", "MG", "ES" => 35.00,
+    "PR", "SC", "RS" => 45.00,
+    "BA", "CE", "PE" => 60.00,
+    default => 80.00
 };
 
-echo "Para o estado $siglaEstado $frete";
-
+echo "Para o estado $siglaEstado, o frete é R$ " . number_format($valorFrete, 2, ",", ".");

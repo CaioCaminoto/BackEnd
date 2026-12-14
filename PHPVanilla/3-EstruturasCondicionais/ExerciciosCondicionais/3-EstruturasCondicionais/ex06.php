@@ -1,19 +1,21 @@
 <?php
 declare(strict_types=1);
 
+$diaSemana = "Quarta"; // Segunda, Terca, Quarta, Quinta, Sexta, Sabado, Domingo
 $isEstudante = true;
-$ingresso = 40;
-$diaIngresso = "Quarta";
+$valorBase = 40.00;
 
-$diaSemana = match($diaIngresso){
-    "Segunda","Terça" =>  $ingresso * 0.8,
-    "Quarta" => $ingresso * 0.5,
-    "Quinta", "Sexta", "Sabado", "Domingo" => $ingresso,
-    default => "Dia não aceito" 
+//1. preço do dia
+$precoDia = match($diaSemana){
+    "Segunda", "Terca" => $valorBase * 0.8,
+    "Quarta" => $valorBase * 0.5,
+    default => $valorBase
 };
 
+//2. desconto de estudante em cima do que sobrou
 if ($isEstudante){
-    $diaSemana = $diaSemana * 0.5;
+    $precoDia = $precoDia * 0.5;
 }
 
-echo "Preço do Ingresso: $diaSemana";
+//3. valor final
+echo "Preço do Ingresso: R$ " . number_format($precoDia, 2, ".", "");

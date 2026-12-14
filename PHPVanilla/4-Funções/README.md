@@ -22,6 +22,26 @@
 
 **void e return:** A diferença é que um tipo de tipagem aonde não se é retornado nenhum valor e return é oque vai voltar ao usuário sendo por exemplo variáveis que passaram pela função e agora estão sendo devolvidas.
 
+Exemplo com string, quando eu preciso do valor de volta pra usar depois (tipo montar uma saudação):
+
+```php
+function saudacao(string $nome): string {
+    return "Olá, " . $nome;
+}
+
+echo saudacao("Caio");
+```
+
+Exemplo com void, quando a função só faz uma ação e não precisa devolver nada (tipo mostrar uma mensagem na tela):
+
+```php
+function mostrarAviso(string $mensagem): void {
+    echo "Aviso: " . $mensagem;
+}
+
+mostrarAviso("Sistema em manutenção");
+```
+
 **Escopo:** Porque variáveis de fora da função não podem ser acessadas pela função por serem de escopo global, seguindo a Lei de Vegas aonde se é explicado que a função só pode acessar variáveis criadas dentro da mesma, e nesse caso $cliente não irá retornar porque está de fora da função.
 
 ```php

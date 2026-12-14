@@ -12,9 +12,28 @@ $funcionarios = [
 ];
 
 $totalFolha = 0;
+?>
 
+<table border="1" cellpadding="8" style="border-collapse: collapse;">
+    <tr>
+        <th>ID</th>
+        <th>Nome</th>
+        <th>Cargo</th>
+        <th>Salário</th>
+    </tr>
 
+    <?php foreach ($funcionarios as $funcionario): ?>
+        <?php $totalFolha += $funcionario["salario"]; ?>
+        <tr>
+            <td><?php echo $funcionario["id"]; ?></td>
+            <td><?php echo $funcionario["nome"]; ?></td>
+            <td><?php echo $funcionario["cargo"]; ?></td>
+            <td><?php echo "R$ " . number_format($funcionario["salario"], 2, ",", "."); ?></td>
+        </tr>
+    <?php endforeach; ?>
 
-
-
-
+    <tr>
+        <td colspan="3"><strong>Total da Folha</strong></td>
+        <td><strong><?php echo "R$ " . number_format($totalFolha, 2, ",", "."); ?></strong></td>
+    </tr>
+</table>
