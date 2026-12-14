@@ -20,14 +20,16 @@ final class AuthController extends Controller {
     //realizar o login do usuario
     public function login(): void {
         if (!$this->validarCsrfToken($_POST['csrf_token'] ?? null)) {
-            $this->renderizar('auth/login', ['titulo' => 'Login', 'erro' => 'Sessão expirada. Tente novamente.']);
+            Logger::aviso("Token CSRF inválido no login", ['email' => $_POST['email'] ?? '']);
+            $this->renderizar('auth/login', ['titulo' => 'Login', 'erro' => 'Sessão expirada. Tente novamente.', 'csrfToken' => $this->obterCsrfToken()]);
             return;
         }
         $email = trim($_POST['email'] ?? '');
         $senha = (string)($_POST['senha'] ?? '');
         $usuario = Usuario::buscarPorEmail($email);
 
-        if ($usuario && $senha === $usuario['senha_hash']) {
+        // password_verify compara a senha digitada com o hash BCRYPT do banco
+        if ($usuario && password_verify($senha, $usuario['senha_hash'])) {
             session_regenerate_id(true);
             $_SESSION['usuario_id']     = (int)$usuario['id'];
             $_SESSION['usuario_nome']   = $usuario['nome'];
@@ -41,8 +43,9 @@ final class AuthController extends Controller {
 
     //realizar o logout do usuário
     public function logout(): void {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
+        if (!$this->validarCsrfToken($_POST['csrf_token'] ?? null)) {
+            Logger::aviso("Logout bloqueado por token CSRF inválido", ['usuario_id' => $_SESSION['usuario_id'] ?? null]);
+            $this->redirecionar('/');
         }
         $usuarioId = $_SESSION['usuario_id'] ?? null;
         Logger::info("Logout efetuado pelo operador", ['usuario_id' => $usuarioId]);

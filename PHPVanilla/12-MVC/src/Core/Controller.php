@@ -15,6 +15,7 @@ abstract class Controller {
      */
     protected function renderizar(string $view, array $dados = []): void {
         extract($dados, EXTR_SKIP);
+        $tokenLogout = $this->obterCsrfToken(); // usado no botao Sair do header
         $arquivoView = dirname(__DIR__) . "/Views/{$view}.php";
         if (!file_exists($arquivoView)) {
             throw new RuntimeException("A view nao foi localizada: {$arquivoView}");

@@ -61,13 +61,13 @@ O sistema deve blindar o acesso por perfis de operadores, garantir a integridade
 erDiagram
     title ["Diagrama Entidade-Relacionamento (Modelo Conceitual)"]
    
-    usuario{
+    usuarios{
         int id PK
         varchar nome
         varchar email
         varchar senha_hash
         varchar perfil
-        timesamp criado_em
+        timestamp criado_em
     }
 
     produtos{
@@ -79,18 +79,18 @@ erDiagram
         timestamp cadastrado_em
     }
 
-    movimetacao{
+    movimentacoes_estoque{
         int id PK
         int produto_id FK
         int usuario_id FK
         varchar tipo
         int quantidade
         varchar motivo
-        timestamp movimentado_em
+        timestamp criado_em
     }
 
-    usuarios ||--o{ movimentacoes : realiza 
-    produtos ||--o{ movimentacoes : registra
+    usuarios ||--o{ movimentacoes_estoque : realiza
+    produtos ||--o{ movimentacoes_estoque : registra
 
 ```
 
@@ -174,5 +174,42 @@ Identificar erros e permitir conexões corretas, erros detalhados para administr
 #### Movimentação (`src/Models/Movimentacao.php`)
 
 
+## Como Rodar o Projeto
 
+1. Criar o banco no PostgreSQL (`CREATE DATABASE senai_supply_mvc;`) e rodar o `SA-senai-su/schema.sql` dentro dele.
+2. Copiar `config/database.example.ini` para `config/database.ini` e colocar o usuário e a senha do seu Postgres.
+   O `database.ini` está no `.gitignore`, então a senha do banco nunca vai para o GitHub.
+3. Na pasta `12-MVC`, gerar o autoload e subir o servidor apontando para a pasta `public`:
 
+```bash
+composer dump-autoload -o
+php -S localhost:8000 -t public
+```
+
+Usuários de teste (senha salva no banco só como hash BCRYPT): `admin@senai.supply`, `gestor@senai.supply` e `almoxarife@senai.supply`, todos com a senha `Senai@2026`.
+
+## Matriz de Permissões (RBAC)
+
+| Rota | gestor | almoxarife | admin |
+|---|---|---|---|
+| `GET /`, `GET /produtos`, `GET /movimentacoes`, `POST /logout` | ✅ | ✅ | ✅ |
+| `GET /produtos/novo`, `POST /produtos/salvar` | 403 | ✅ | ✅ |
+| `GET /movimentacoes/novo`, `POST /movimentacoes/salvar` | 403 | ✅ | ✅ |
+
+Visitante sem login é redirecionado para `/login` em qualquer rota protegida.
+
+## Roteiro dos 9 Testes de Laboratório
+
+| # | Teste | Como fazer | Resultado esperado |
+|---|---|---|---|
+| 1 | Bloqueio de anônimo | Acessar `http://localhost:8000/` sem login | Redireciona para `/login` e grava `[AVISO] Acesso anônimo redirecionado para login` no log |
+| 2 | Login com senha errada | Entrar com `gestor@senai.supply` e senha errada | Mensagem "Credenciais incorretas." e `[AVISO] Falha na tentativa de login` no log |
+| 3 | Login correto | Entrar com `gestor@senai.supply` / `Senai@2026` | Abre o painel; o ID da sessão muda (`session_regenerate_id`) e grava `[INFO] Login corporativo bem-sucedido` |
+| 4 | Guard 403 por perfil | Logado como gestor, acessar `/produtos/novo` | HTTP 403 "Acesso Proibido" e `[AVISO] Acesso 403 negado por perfil incompatível` |
+| 5 | Cadastro de insumo | Logado como almoxarife, cadastrar um insumo em `/produtos/novo` | Insumo aparece no catálogo e grava `[INFO] Novo insumo cadastrado` |
+| 6 | Entrada de estoque | Clicar em "Movimentar", tipo ENTRADA, 10 unidades | Saldo aumenta 10 e a movimentação aparece no histórico com o operador |
+| 7 | Saída maior que o saldo (ACID) | Fazer uma SAÍDA maior que o estoque atual | Mensagem "Saldo insuficiente", `rollBack()` (saldo não muda, nada no histórico) e `[AVISO] Tentativa de retirada rejeitada` |
+| 8 | CSRF | No DevTools, apagar o `<input name="csrf_token">` do formulário e enviar | Operação bloqueada com "Sessão expirada" e `[AVISO]` de token CSRF inválido |
+| 9 | Auditoria do log | Abrir `logs/app.log` (fora da pasta `public`) | Linhas no formato `[2026-10-28 10:15:02] [INFO] [IP: 127.0.0.1] mensagem {"contexto":"json"}` |
+
+Teste extra: clicar em "Sair" faz o logout só por `POST /logout` (com token CSRF) e volta para `/login`.

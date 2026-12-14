@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace App\Core\Guard;
+namespace App\Core\Guards;
 
 use App\Core\Logger;
 

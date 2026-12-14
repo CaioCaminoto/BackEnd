@@ -10,6 +10,7 @@ if(session_status() === PHP_SESSION_NONE) {
 require_once dirname(__DIR__) . "/vendor/autoload.php";
 
 use App\Core\Roteador;
+use App\Core\Logger;
 
 use App\Controllers\AuthController;
 use App\Core\Guards\AuthGuard;
@@ -38,5 +39,11 @@ $roteador->registrar('POST', '/produtos/salvar', [ProdutoController::class, 'sal
 $roteador->registrar('GET', '/movimentacoes/novo', [MovimentacaoController::class, 'formulario'], $guardOperacional);
 $roteador->registrar('POST', '/movimentacoes/salvar', [MovimentacaoController::class, 'salvar'], $guardOperacional);
 
-//Despachar a Requisição 
-$roteador->despachar($_SERVER['REQUEST_METHOD'], $_SERVER['REQUEST_URI']);
+//Despachar a Requisição (erro inesperado vira log de ERRO e página 500)
+try {
+    $roteador->despachar($_SERVER['REQUEST_METHOD'], $_SERVER['REQUEST_URI']);
+} catch (Throwable $e) {
+    Logger::erro("Falha inesperada na aplicação", ['uri' => $_SERVER['REQUEST_URI'] ?? '/', 'erro' => $e->getMessage()]);
+    http_response_code(500);
+    echo "<h1 style='font-family:sans-serif;text-align:center;margin-top:50px;'>500 — Erro interno. Tente novamente mais tarde.</h1>";
+}
